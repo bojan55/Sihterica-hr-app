@@ -10,7 +10,7 @@ import java.time.LocalDate;
 @Entity
 @Table(
         name = "attendance_records",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"employee_id", "date"})
+        uniqueConstraints = @UniqueConstraint(columnNames = {"employee_id", "local_date"})
 )
 @Getter
 @Setter
