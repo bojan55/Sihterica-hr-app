@@ -4,6 +4,40 @@ const api = axios.create({
   baseURL: 'http://localhost:8080/api',
 })
 
+const TOKEN_KEY = 'token'
+
+export const isLoggedIn = () => sessionStorage.getItem(TOKEN_KEY) !== null
+
+// Uz svaki zahtjev šalje token, ako postoji
+api.interceptors.request.use((config) => {
+  const token = sessionStorage.getItem(TOKEN_KEY)
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+// Kad backend odbije token (npr. istekao je), vraća korisnika na prijavu
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status
+    if (isLoggedIn() && (status === 401 || status === 403)) {
+      authService.logout()
+      window.location.reload()
+    }
+    return Promise.reject(error)
+  }
+)
+
+export const authService = {
+  login: async (username, password) => {
+    const res = await api.post('/auth/login', { username, password })
+    sessionStorage.setItem(TOKEN_KEY, res.data.token)
+  },
+  logout: () => sessionStorage.removeItem(TOKEN_KEY),
+}
+
 export const sectorService = {
   getAll: () => api.get('/sectors'),
   create: (data) => api.post('/sectors', data),
