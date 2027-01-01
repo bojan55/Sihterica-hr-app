@@ -1,9 +1,23 @@
+import { useState } from 'react'
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
 import EmployeesPage from './pages/EmployeesPage'
 import AttendancePage from './pages/AttendancePage'
 import PrintPage from './pages/PrintPage'
+import LoginPage from './pages/LoginPage'
+import { authService, isLoggedIn } from './services/api'
 
 function App() {
+  const [loggedIn, setLoggedIn] = useState(isLoggedIn())
+
+  const handleLogout = () => {
+    authService.logout()
+    setLoggedIn(false)
+  }
+
+  if (!loggedIn) {
+    return <LoginPage onLogin={() => setLoggedIn(true)} />
+  }
+
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-gray-50">
@@ -34,6 +48,9 @@ function App() {
           >
             Štampa
           </NavLink>
+          <button onClick={handleLogout} className="ml-auto hover:underline">
+            Odjavi se
+          </button>
         </nav>
 
         <main className="p-6">
